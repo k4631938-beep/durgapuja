@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navratri Puja Dangwar - Village Community</title>
+    
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+    
+    <!-- React and Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,215,0,0.3) 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .golden-text {
+            color: #D4AF37;
+        }
+        .red-text {
+            color: #E53E3E;
+        }
+        .bg-golden {
+            background-color: #D4AF37;
+        }
+        .bg-red {
+            background-color: #E53E3E;
+        }
+        .border-golden {
+            border-color: #D4AF37;
+        }
+        .border-red {
+            border-color: #E53E3E;
+        }
+        .glow {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.7);
+        }
+        .carousel-container {
+            overflow: hidden;
+            position: relative;
+        }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        .carousel-slide {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBy9kzppsNtMhUfBsflijHZqk4L3BQL0Fs",
+            authDomain: "village-dangwar.firebaseapp.com",
+            projectId: "village-dangwar",
+            storageBucket: "village-dangwar.firebasestorage.app",
+            messagingSenderId: "528655377784",
+            appId: "1:528655377784:web:d0d1b19ef0d7f424fcd48d",
+            measurementId: "G-K6HT9GMBF9"
+        };
+
+        // Initialize Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // React Components
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = Motion;
+
+        // Navbar Component
+        function Navbar({ onLoginClick, user, onLogout }) {
+            return (
+                <nav className="bg-white shadow-md sticky top-0 z-50">
+                    <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+                        <div className="flex items-center space-x-2">
+                            <div className="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center">
+                                <span className="text-white font-bold">ND</span>
+                            </div>
+                            <span className="font-bold text-xl golden-text">Navratri Dangwar</span>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            {user ? (
+                                <div className="flex items-center space-x-3">
+                                    <span className="text-gray-700">Welcome, {user.displayName || user.username || 'User'}</span>
+                                    <button 
+                                        onClick={onLogout}
+                                        className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition"
+                                    >
+                                        Logout
+                                    </button>
+                                </div>
+                            ) : (
+                                <button 
+                                    onClick={onLoginClick}
+                                    className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition"
+                                >
+                                    Login / Signup
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </nav>
+            );
+        }
+
+        // Hero Component
+        function Hero() {
+            const [currentSlide, setCurrentSlide] = useState(0);
+            
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setCurrentSlide((prev) => (prev + 1) % 3);
+                }, 5000);
+                return () => clearInterval(interval);
+            }, []);
+
+            return (
+                <div className="relative h-screen">
+                    <div className="carousel-container h-full">
+                        <div 
+                            className="carousel-track h-full"
+                            style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+                        >
+                            <div className="carousel-slide relative">
+                                <img src="https://z-cdn-media.chatglm.cn/files/dd958100-1c93-4f85-91ef-fb361bf65639_durga%20ma.jpg?auth_key=1790678395-6f052151455c49c6a8f718e7f1723769-0-ecaede32dbd359be4dba09e546336b97" alt="Goddess Durga" className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 hero-gradient"></div>
+                            </div>
+                            <div className="carousel-slide relative">
+                                <img src="https://z-cdn-media.chatglm.cn/files/4d99a211-34ba-4aca-a232-065d7ff424e2_durga%20logo.jpg?auth_key=1790678395-911bbe928a6f42c0a7b0860cf7b0d1b1-0-f51377f967a36d024f848a7078605990" alt="Navratri Pandal" className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 hero-gradient"></div>
+                            </div>
+                            <div className="carousel-slide relative">
+                                <img src="https://z-cdn-media.chatglm.cn/files/68b8aceb-0acd-49d1-a631-25cea7980c9a_barahi%20dham.jpg?auth_key=1790678395-ecae0076bdf843c7be1438a268b0e50f-0-eb95d362754cc96a51873718ad0cfd18" alt="Dangwar Village" className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 hero-gradient"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                        <motion.h1 
+                            className="text-4xl md:text-6xl font-bold text-white mb-4 playfair"
+                            initial={{ opacity: 0, y: -20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8 }}
+                        >
+                            ✨ Navratri Puja – Dangwar, Palamu ✨
+                        </motion.h1>
+                        <motion.p 
+                            className="text-xl md:text-2xl text-white mb-8 max-w-2xl"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.3, duration: 0.8 }}
+                        >
+                            Celebrating the divine power of Goddess Durga with devotion and joy
+                        </motion.p>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.6, duration: 0.8 }}
+                        >
+                            <button className="px-8 py-3 bg-golden text-white rounded-full font-semibold hover:bg-yellow-600 transition glow">
+                                Explore Celebrations
+                            </button>
+                        </motion.div>
+                    </div>
+                    
+                    <div className="absolute bottom-4 left-0 right-0 flex justify-center space-x-2">
+                        {[0, 1, 2].map((index) => (
+                            <button 
+                                key={index}
+                                onClick={() => setCurrentSlide(index)}
+                                className={`w-3 h-3 rounded-full ${currentSlide === index ? 'bg-golden' : 'bg-white bg-opacity-50'}`}
+                            />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Login/Signup Component
+        function LoginSignup({ onClose, onLoginSuccess }) {
+            const [isLogin, setIsLogin] = useState(true);
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [mobile, setMobile] = useState('');
+            const [username, setUsername] = useState('');
+            const [otp, setOtp] = useState('');
+            const [showOtpInput, setShowOtpInput] = useState(false);
+            const [acceptedTerms, setAcceptedTerms] = useState(false);
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleAuth = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    if (isLogin) {
+                        // Login logic
+                        await auth.signInWithEmailAndPassword(email, password);
+                        onLoginSuccess();
+                    } else {
+                        // Signup logic
+                        if (!acceptedTerms) {
+                            setError('You must accept the Terms & Conditions');
+                            setLoading(false);
+                            return;
+                        }
+
+                        if (showOtpInput) {
+                            // Verify OTP and complete signup
+                            // In a real app, you would verify the OTP here
+                            await auth.createUserWithEmailAndPassword(email, password);
+                            await auth.currentUser.updateProfile({
+                                displayName: username
+                            });
+                            
+                            // Save user data to Firestore
+                            await db.collection('users').doc(auth.currentUser.uid).set({
+                                username,
+                                email,
+                                mobile,
+                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                            
+                            onLoginSuccess();
+                        } else {
+                            // Request OTP (simulated)
+                            setShowOtpInput(true);
+                        }
+                    }
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleGoogleLogin = async () => {
+                setLoading(true);
+                try {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    await auth.signInWithPopup(provider);
+                    onLoginSuccess();
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <motion.div 
+                        className="bg-white rounded-xl max-w-md w-full p-6"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                    >
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold golden-text">
+                                {isLogin ? 'Login to Your Account' : 'Create New Account'}
+                            </h2>
+                            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+                                <i className="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+
+                        {error && (
+                            <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">
+                                {error}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleAuth}>
+                            {!isLogin && !showOtpInput && (
+                                <div className="mb-4">
+                                    <label className="block text-gray-700 mb-2">Username</label>
+                                    <input
+                                        type="text"
+                                        value={username}
+                                        onChange={(e) => setUsername(e.target.value)}
+                                        className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                                        required
+                                    />
+                                </div>
+                            )}
+
+                            <div className="mb-4">
+                                <label className="block text-gray-700 mb-2">Email</label>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                                    required
+                                />
+                            </div>
+
+                            {!isLogin && !showOtpInput && (
+                                <div className="mb-4">
+                                    <label className="block text-gray-700 mb-2">Mobile Number</label>
+                                    <input
+                                        type="tel"
+                                        value={mobile}
+                                        onChange={(e) => setMobile(e.target.value)}
+                                        className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                                        required
+                                    />
+                                </div>
+                            )}
+
+                            {showOtpInput && (
+                                <div className="mb-4">
+                                    <label className="block text-gray-700 mb-2">Enter OTP</label>
+                                    <input
+                                        type="text"
+                                        value={otp}
+                                        onChange={(e) => setOtp(e.target.value)}
+                                        className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                                        required
+                                    />
+                                </div>
+                            )}
+
+                            <div className="mb-4">
+                                <label className="block text-gray-700 mb-2">Password</label>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                                    required
+                                />
+                            </div>
+
+                            {!isLogin && !showOtpInput && (
+                                <div className="mb-4">
+                                    <label className="flex items-start">
+                                        <input
+                                            type="checkbox"
+                                            checked={acceptedTerms}
+                                            onChange={(e) => setAcceptedTerms(e.target.checked)}
+                                            className="mt-1 mr-2"
+                                        />
+                                        <span className="text-sm text-gray-600">
+                                            By signing up, you agree to our Terms and Conditions. You are solely responsible for the content you post. All photos and videos are uploaded at your own risk.
+                                        </span>
+                                    </label>
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full py-3 bg-red-500 text-white rounded-md font-semibold hover:bg-red-600 transition disabled:opacity-50"
+                            >
+                                {loading ? 'Processing...' : (isLogin ? 'Login' : (showOtpInput ? 'Verify & Signup' : 'Request OTP'))}
+                            </button>
+                        </form>
+
+                        <div className="my-4 flex items-center">
+                            <div className="flex-grow border-t border-gray-300"></div>
+                            <span className="mx-4 text-gray-500">OR</span>
+                            <div className="flex-grow border-t border-gray-300"></div>
+                        </div>
+
+                        <button
+                            onClick={handleGoogleLogin}
+                            disabled={loading}
+                            className="w-full py-3 bg-white border border-gray-300 rounded-md font-semibold hover:bg-gray-50 transition flex items-center justify-center disabled:opacity-50"
+                        >
+                            <i className="fab fa-google mr-2 text-red-500"></i>
+                            Continue with Google
+                        </button>
+
+                        <div className="mt-6 text-center">
+                            <button
+                                onClick={() => setIsLogin(!isLogin)}
+                                className="text-red-500 hover:underline"
+                            >
+                                {isLogin ? "Don't have an account? Sign up" : "Already have an account? Login"}
+                            </button>
+                        </div>
+                    </motion.div>
+                </div>
+            );
+        }
+
+        // Post Card Component
+        function PostCard({ post, user }) {
+            const [liked, setLiked] = useState(false);
+            const [likeCount, setLikeCount] = useState(post.likes || 0);
+            const [showComments, setShowComments] = useState(false);
+            const [comment, setComment] = useState('');
+            const [comments, setComments] = useState(post.comments || []);
+
+            const handleLike = () => {
+                if (!user) return;
+                
+                const newLiked = !liked;
+                setLiked(newLiked);
+                setLikeCount(newLiked ? likeCount + 1 : likeCount - 1);
+                
+                // In a real app, you would update this in Firestore
+            };
+
+            const handleAddComment = () => {
+                if (!user || !comment.trim()) return;
+                
+                const newComment = {
+                    id: Date.now(),
+                    text: comment,
+                    user: user.displayName || user.username || 'Anonymous',
+                    timestamp: new Date()
+                };
+                
+                setComments([...comments, newComment]);
+                setComment('');
+                
+                // In a real app, you would save this to Firestore
+            };
+
+            return (
+                <motion.div 
+                    className="bg-white rounded-xl card-shadow mb-6 overflow-hidden"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                >
+                    <div className="p-4">
+                        <div className="flex items-center mb-4">
+                            <div className="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center mr-3">
+                                <span className="text-white font-bold">
+                                    {post.user ? post.user.charAt(0).toUpperCase() : 'U'}
+                                </span>
+                            </div>
+                            <div>
+                                <h3 className="font-semibold">{post.user || 'Anonymous User'}</h3>
+                                <p className="text-gray-500 text-sm">{post.timestamp || 'Just now'}</p>
+                            </div>
+                        </div>
+                        
+                        <p className="mb-4">{post.caption}</p>
+                    </div>
+                    
+                    <div className="relative">
+                        <img src={post.imageUrl} alt="Post" className="w-full h-96 object-cover" />
+                    </div>
+                    
+                    <div className="p-4">
+                        <div className="flex justify-between mb-4">
+                            <div className="flex space-x-4">
+                                <button 
+                                    onClick={handleLike}
+                                    className={`flex items-center ${liked ? 'text-red-500' : 'text-gray-500'}`}
+                                    disabled={!user}
+                                >
+                                    <i className={`fas fa-heart mr-1 ${liked ? 'text-red-500' : ''}`}></i>
+                                    <span>{likeCount}</span>
+                                </button>
+                                <button 
+                                    onClick={() => setShowComments(!showComments)}
+                                    className="flex items-center text-gray-500"
+                                >
+                                    <i className="fas fa-comment mr-1"></i>
+                                    <span>{comments.length}</span>
+                                </button>
+                            </div>
+                            <button className="text-gray-500">
+                                <i className="fas fa-share"></i>
+                            </button>
+                        </div>
+                        
+                        {showComments && (
+                            <div className="border-t pt-4">
+                                <div className="mb-4 max-h-40 overflow-y-auto">
+                                    {comments.length > 0 ? (
+                                        comments.map(comment => (
+                                            <div key={comment.id} className="mb-3">
+                                                <div className="flex items-start">
+                                                    <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center mr-2">
+                                                        <span className="text-xs font-bold">
+                                                            {comment.user ? comment.user.charAt(0).toUpperCase() : 'A'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="bg-gray-100 rounded-lg p-2 flex-1">
+                                                        <h4 className="font-semibold text-sm">{comment.user}</h4>
+                                                        <p className="text-sm">{comment.text}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-gray-500 text-center py-2">No comments yet. Be the first to comment!</p>
+                                    )}
+                                </div>
+                                
+                                {user && (
+                                    <div className="flex">
+                                        <input
+                                            type="text"
+                                            value={comment}
+                                            onChange={(e) => setComment(e.target.value)}
+                                            placeholder="Add a comment..."
+                                            className="flex-1 px-3 py-2 border rounded-l-md focus:outline-none"
+                                        />
+                                        <button
+                                            onClick={handleAddComment}
+                                            className="px-4 py-2 bg-red-500 text-white rounded-r-md hover:bg-red-600 transition"
+                                        >
+                                            Post
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </motion.div>
+            );
+        }
+
+        // Create Post Component
+        function CreatePost({ user, onPostCreated }) {
+            const [caption, setCaption] = useState('');
+            const [imageUrl, setImageUrl] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [showForm, setShowForm] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!caption.trim() || !imageUrl.trim()) return;
+                
+                setLoading(true);
+                
+                try {
+                    // In a real app, you would upload the image to Firebase Storage
+                    // and save the post data to Firestore
+                    
+                    const newPost = {
+                        id: Date.now(),
+                        user: user.displayName || user.username || 'Anonymous',
+                        caption,
+                        imageUrl,
+                        timestamp: 'Just now',
+                        likes: 0,
+                        comments: []
+                    };
+                    
+                    onPostCreated(newPost);
+                    setCaption('');
+                    setImageUrl('');
+                    setShowForm(false);
+                } catch (error) {
+                    console.error('Error creating post:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            if (!user) return null;
+
+            return (
+                <div className="bg-white rounded-xl card-shadow p-4 mb-6">
+                    {!showForm ? (
+                        <div className="flex items-center">
+                            <div className="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center mr-3">
+                                <span className="text-white font-bold">
+                                    {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
+                                </span>
+                            </div>
+                            <button
+                                onClick={() => setShowForm(true)}
+                                className="flex-1 text-left px-4 py-2 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 transition"
+                            >
+                                Share your Navratri moments...
+                            </button>
+                        </div>
+                    ) : (
+                        <motion.form
+                            onSubmit={handleSubmit}
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.3 }}
+                        >
+                            <div className="mb-4">
+                                <textarea
+                                    value={caption}
+                                    onChange={(e) => setCaption(e.target.value)}
+                                    placeholder="Write a caption..."
+                                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                                    rows="3"
+                                    required
+                                ></textarea>
+                            </div>
+                            
+                            <div className="mb-4">
+                                <input
+                                    type="text"
+                                    value={imageUrl}
+                                    onChange={(e) => setImageUrl(e.target.value)}
+                                    placeholder="Image URL (in a real app, you would upload an image)"
+                                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                                    required
+                                />
+                            </div>
+                            
+                            <div className="flex justify-end space-x-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowForm(false)}
+                                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition disabled:opacity-50"
+                                >
+                                    {loading ? 'Posting...' : 'Post'}
+                                </button>
+                            </div>
+                        </motion.form>
+                    )}
+                </div>
+            );
+        }
+
+        // Community Wall Component
+        function CommunityWall({ user }) {
+            const [posts, setPosts] = useState([
+                {
+                    id: 1,
+                    user: 'Village Committee',
+                    caption: 'The Navratri Pandal is almost ready! We invite everyone to join the celebrations starting from tomorrow.',
+                    imageUrl: 'https://z-cdn-media.chatglm.cn/files/8ec01ea8-b3f4-4aa2-8165-41f92385be4e_gallery1.jpg?auth_key=1790678395-14bba3958d5548368389bf2cdb74779a-0-985f236a9f7a200fb60447805d4cb69',
+                    timestamp: '2 hours ago',
+                    likes: 24,
+                    comments: [
+                        { id: 1, text: 'Looking amazing! Can\'t wait to be there.', user: 'Rajesh Kumar', timestamp: '1 hour ago' },
+                        { id: 2, text: 'The decorations are beautiful this year!', user: 'Priya Singh', timestamp: '45 minutes ago' }
+                    ]
+                },
+                {
+                    id: 2,
+                    user: 'Durga Puja Committee',
+                    caption: 'Goddess Durga idol has arrived at the temple. Join us for the aarti this evening at 6 PM.',
+                    imageUrl: 'https://z-cdn-media.chatglm.cn/files/e86365f8-7774-4ecd-8c26-2bc20c200146_image2.jpg?auth_key=1790678395-db5a8b5c934e4d9587da68e07680262e-0-b175e59ab1cfa89009175f7286daae90',
+                    timestamp: '5 hours ago',
+                    likes: 42,
+                    comments: [
+                        { id: 1, text: 'Will be there with my family!', user: 'Amit Sharma', timestamp: '4 hours ago' }
+                    ]
+                },
+                {
+                    id: 3,
+                    user: 'Cultural Team',
+                    caption: 'Rehearsals for the cultural programs are going well. Get ready for some amazing performances during Navratri!',
+                    imageUrl: 'https://z-cdn-media.chatglm.cn/files/3f0fd77d-edfc-4d4b-942e-af841e9fb4d8_gallery2.jpg?auth_key=1790678395-ae0da9f6b74842b88ef5519fedeab691-0-4343ac28d723b29f0f4b4a9b6e65f5a7',
+                    timestamp: '1 day ago',
+                    likes: 56,
+                    comments: [
+                        { id: 1, text: 'Excited to see the performances!', user: 'Sunita Devi', timestamp: '23 hours ago' },
+                        { id: 2, text: 'Our kids are participating in the dance program.', user: 'Vikas Singh', timestamp: '20 hours ago' },
+                        { id: 3, text: 'The preparations look fantastic!', user: 'Meena Patel', timestamp: '18 hours ago' }
+                    ]
+                }
+            ]);
+
+            const handlePostCreated = (newPost) => {
+                setPosts([newPost, ...posts]);
+            };
+
+            return (
+                <div className="container mx-auto px-4 py-8">
+                    <h2 className="text-3xl font-bold text-center mb-8 golden-text">Community Wall</h2>
+                    
+                    <CreatePost user={user} onPostCreated={handlePostCreated} />
+                    
+                    <div className="space-y-6">
+                        {posts.map(post => (
+                            <PostCard key={post.id} post={post} user={user} />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Gallery Component
+        function Gallery() {
+            const galleryImages = [
+                {
+                    url: 'https://z-cdn-media.chatglm.cn/files/4d99a211-34ba-4aca-a232-065d7ff424e2_durga%20logo.jpg?auth_key=1790678395-911bbe928a6f42c0a7b0860cf7b0d1b1-0-f51377f967a36d024f848a7078605990',
+                    caption: 'Goddess Durga Idol'
+                },
+                {
+                    url: 'https://z-cdn-media.chatglm.cn/files/8ec01ea8-b3f4-4aa2-8165-41f92385be4e_gallery1.jpg?auth_key=1790678395-14bba3958d5548368389bf2cdb74779a-0-985f236a9f7a200fb60447805d4cb69',
+                    caption: 'Navratri Pandal Decoration'
+                },
+                {
+                    url: 'https://z-cdn-media.chatglm.cn/files/f1a68e42-5585-4965-9815-77ab88be66f1_image1.jpg?auth_key=1790678395-593d0552bc8d4b5a80e02cd527784d73-0-4de01804d88c3f829bc65c0fd6e813fb',
+                    caption: 'Dangwar Village During Navratri'
+                },
+                {
+                    url: 'https://z-cdn-media.chatglm.cn/files/d67fb84f-0018-478e-af6f-2d2026890aeb_gallery3.jpg?auth_key=1790678395-e5d2436fbdb94bd98387000e34e72c56-0-691ab946bfddd2c8cc4a1f6d99e81c64',
+                    caption: 'Cultural Performance'
+                }
+            ];
+
+            return (
+                <div className="py-12 bg-white">
+                    <div className="container mx-auto px-4">
+                        <h2 className="text-3xl font-bold text-center mb-2 golden-text">Navratri Gallery</h2>
+                        <p className="text-center text-gray-600 mb-8">Capturing the divine moments of Navratri celebrations</p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {galleryImages.map((image, index) => (
+                                <motion.div 
+                                    key={index}
+                                    className="overflow-hidden rounded-xl card-shadow"
+                                    whileHover={{ y: -10 }}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    <div className="relative group">
+                                        <img src={image.url} alt={image.caption} className="w-full h-64 object-cover" />
+                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-300 flex items-center justify-center">
+                                            <p className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-center px-4">
+                                                {image.caption}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Village Showcase Component
+        function VillageShowcase() {
+            return (
+                <div className="py-12 bg-gray-50">
+                    <div className="container mx-auto px-4">
+                        <h2 className="text-3xl font-bold text-center mb-8 golden-text">About Dangwar Village</h2>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <motion.div 
+                                className="bg-white p-6 rounded-xl card-shadow"
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5 }}
+                            >
+                                <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4 mx-auto">
+                                    <i className="fas fa-map-marker-alt text-2xl text-red-500"></i>
+                                </div>
+                                <h3 className="text-xl font-bold text-center mb-3 red-text">Our Village</h3>
+                                <p className="text-gray-600 text-center">
+                                    Dangwar is a beautiful village located in Palamu district of Jharkhand. Known for its rich cultural heritage and warm community, our village comes alive during Navratri with vibrant celebrations and devotion.
+                                </p>
+                            </motion.div>
+                            
+                            <motion.div 
+                                className="bg-white p-6 rounded-xl card-shadow"
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5, delay: 0.2 }}
+                            >
+                                <div className="w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center mb-4 mx-auto">
+                                    <i className="fas fa-place-of-worship text-2xl golden-text"></i>
+                                </div>
+                                <h3 className="text-xl font-bold text-center mb-3 golden-text">Navratri Pandals</h3>
+                                <p className="text-gray-600 text-center">
+                                    Every year, our village constructs magnificent pandals to worship Goddess Durga. These beautifully decorated structures become the center of all festivities, attracting devotees from nearby areas.
+                                </p>
+                            </motion.div>
+                            
+                            <motion.div 
+                                className="bg-white p-6 rounded-xl card-shadow"
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5, delay: 0.4 }}
+                            >
+                                <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4 mx-auto">
+                                    <i className="fas fa-music text-2xl text-red-500"></i>
+                                </div>
+                                <h3 className="text-xl font-bold text-center mb-3 red-text">Cultural Programs</h3>
+                                <p className="text-gray-600 text-center">
+                                    Our Navratri celebrations feature a variety of cultural programs including Garba, Dandiya, folk dances, and music performances. These events showcase the rich traditions of our region and bring the community together.
+                                </p>
+                            </motion.div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Footer Component
+        function Footer() {
+            return (
+                <footer className="bg-gray-900 text-white py-12">
+                    <div className="container mx-auto px-4">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div>
+                                <h3 className="text-xl font-bold mb-4 golden-text">About Us</h3>
+                                <p className="text-gray-400">
+                                    Navratri Puja Dangwar is a community initiative to celebrate and preserve our cultural traditions. We bring together the entire village to worship Goddess Durga and celebrate the victory of good over evil.
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <h3 className="text-xl font-bold mb-4 golden-text">Contact Information</h3>
+                                <p className="text-gray-400 mb-2">
+                                    <i className="fas fa-map-marker-alt mr-2"></i>
+                                    Dangwar Village, Palamu, Jharkhand
+                                </p>
+                                <p className="text-gray-400 mb-2">
+                                    <i className="fas fa-phone mr-2"></i>
+                                    +91 98765 43210
+                                </p>
+                                <p className="text-gray-400">
+                                    <i className="fas fa-envelope mr-2"></i>
+                                    dangwar.navratri@example.com
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <h3 className="text-xl font-bold mb-4 golden-text">Follow Us</h3>
+                                <div className="flex space-x-4">
+                                    <a href="#" className="text-gray-400 hover:text-white transition">
+                                        <i className="fab fa-facebook text-2xl"></i>
+                                    </a>
+                                    <a href="#" className="text-gray-400 hover:text-white transition">
+                                        <i className="fab fa-instagram text-2xl"></i>
+                                    </a>
+                                    <a href="#" className="text-gray-400 hover:text-white transition">
+                                        <i className="fab fa-youtube text-2xl"></i>
+                                    </a>
+                                    <a href="#" className="text-gray-400 hover:text-white transition">
+                                        <i className="fab fa-twitter text-2xl"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                            <p>Copyright © {new Date().getFullYear()} Navratri Dangwar. All rights reserved.</p>
+                        </div>
+                    </div>
+                </footer>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [user, setUser] = useState(null);
+            const [showLogin, setShowLogin] = useState(false);
+            const [activeSection, setActiveSection] = useState('home');
+
+            useEffect(() => {
+                const unsubscribe = auth.onAuthStateChanged(currentUser => {
+                    setUser(currentUser);
+                });
+                return () => unsubscribe();
+            }, []);
+
+            const handleLoginSuccess = () => {
+                setShowLogin(false);
+            };
+
+            const handleLogout = async () => {
+                try {
+                    await auth.signOut();
+                } catch (error) {
+                    console.error('Error logging out:', error);
+                }
+            };
+
+            const renderSection = () => {
+                switch (activeSection) {
+                    case 'community':
+                        return <CommunityWall user={user} />;
+                    case 'gallery':
+                        return <Gallery />;
+                    case 'about':
+                        return <VillageShowcase />;
+                    default:
+                        return (
+                            <>
+                                <Hero />
+                                <VillageShowcase />
+                                <Gallery />
+                            </>
+                        );
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar 
+                        onLoginClick={() => setShowLogin(true)} 
+                        user={user} 
+                        onLogout={handleLogout} 
+                    />
+                    
+                    <div className="flex-grow">
+                        <div className="bg-white shadow-sm sticky top-16 z-40">
+                            <div className="container mx-auto px-4">
+                                <div className="flex overflow-x-auto py-2 space-x-6">
+                                    {['home', 'community', 'gallery', 'about'].map((section) => (
+                                        <button
+                                            key={section}
+                                            onClick={() => setActiveSection(section)}
+                                            className={`px-3 py-2 rounded-md font-medium whitespace-nowrap ${
+                                                activeSection === section
+                                                    ? 'text-red-500 border-b-2 border-red-500'
+                                                    : 'text-gray-500 hover:text-gray-700'
+                                            }`}
+                                        >
+                                            {section.charAt(0).toUpperCase() + section.slice(1)}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {renderSection()}
+                    </div>
+                    
+                    <Footer />
+                    
+                    <AnimatePresence>
+                        {showLogin && (
+                            <LoginSignup 
+                                onClose={() => setShowLogin(false)} 
+                                onLoginSuccess={handleLoginSuccess} 
+                            />
+                        )}
+                    </AnimatePresence>
+                </div>
+            );
+        }
+
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
